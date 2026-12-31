@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>mathmix · Minha playlist</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <strong class="brand"><img src="/mark.svg" width="36" alt="">mathmix</strong>
+    <span class="saved" id="saved" role="status">Carregando…</span>
+    <button class="plain" id="backup"><i data-icon="archive"></i>Backup</button>
+    <button class="plain" id="help" aria-label="Ajuda" title="Ajuda"><i data-icon="help"></i></button>
+  </div></header>
+  <main class="wrap">
+    <section class="hero">
+      <img src="/cover.svg" class="cover" alt="Capa com um pôr do sol nas montanhas">
+      <div class="intro">
+        <small>Playlist principal</small>
+        <div class="name"><h1 id="name">Minha playlist</h1><button class="plain" id="rename" aria-label="Renomear playlist" title="Renomear"><i data-icon="edit"></i></button></div>
+        <div id="stats"></div>
+        <div class="actions">
+          <button class="primary" id="add"><i data-icon="plus"></i>Adicionar música</button>
+          <button id="import"><i data-icon="import"></i>Importar</button>
+        </div>
+      </div>
+      <aside>
+        <div class="syncTitle"><i data-icon="sync"></i>Sincronização<button id="sync" class="link" hidden>Sincronizar</button></div>
+        <div id="services"></div>
+      </aside>
+    </section>
+    <div id="reports" aria-live="polite"></div>
+    <section>
+      <div class="toolbar">
+        <h2>Músicas</h2>
+        <button id="pending" class="filter" aria-pressed="false" hidden></button>
+        <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Buscar na playlist" aria-label="Buscar na playlist"></label>
+        <span class="order" title="Ordenação automática pelo título"><i data-icon="sort"></i>Título A–Z</span>
+      </div>
+      <div id="songs"></div>
+    </section>
+  </main>
+  <template id="empty">
+    <div class="empty">
+      <svg class="record" viewBox="0 0 230 140" fill="none" aria-hidden="true">
+        <ellipse cx="116" cy="128" rx="63" ry="5" fill="#f0ebff"/>
+        <g stroke="#d5c9ff" stroke-linecap="round" stroke-width="3">
+          <path d="M15 81v7m8-13v18m8-26v33m8-21v13m8-19v23m8-15v8m120-9v10m8-17v23m8-30v34m8-25v18m8-13v9m8-6v3"/>
+        </g>
+        <g stroke="#815ef1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="115" cy="73" r="52" fill="#eee9ff"/>
+          <circle cx="115" cy="73" r="44" stroke="#c6b5ff" stroke-width="1.4"/>
+          <circle cx="115" cy="73" r="35" stroke="#c6b5ff" stroke-width="1.4"/>
+          <path d="M74 64q5-24 30-31m51 47q-4 25-32 33M85 65q4-15 17-20m43 38q-4 14-16 18"/>
+          <circle cx="115" cy="73" r="21" fill="#9674ff"/><circle cx="115" cy="73" r="6" fill="white"/>
+          <path d="M40 29q0 9 9 10-9 0-9 10 0-10-9-10 9-1 9-10ZM172 105q0 7 7 8-7 1-7 8 0-7-7-8 7-1 7-8Z" fill="#cab5ff"/>
+          <path d="M171 43V24l20-6v19m-20-8 20-6" stroke-width="3"/>
+          <ellipse cx="166" cy="44" rx="5" ry="4" fill="#926bfa"/><ellipse cx="186" cy="38" rx="5" ry="4" fill="#926bfa"/>
+          <path d="M57 99v14m0-14 7 3"/><ellipse cx="53" cy="114" rx="4" ry="3" fill="#926bfa"/>
+        </g>
+        <g fill="#c5afff"><circle cx="68" cy="20" r="3"/><circle cx="150" cy="12" r="2.5"/><circle cx="204" cy="55" r="2.5"/><circle cx="21" cy="108" r="2"/></g>
+      </svg>
+      <h3>Sua playlist está vazia</h3>
+      <p>Adicione sua primeira música ou importe uma playlist<br> do Spotify ou do YouTube Music.</p>
+      <button class="link" id="guide">Como começar <i data-icon="right"></i></button>
+    </div>
+  </template>
+  <dialog id="modal" aria-labelledby="heading">
+    <div class="modalTitle"><h2 id="heading"></h2><button class="plain" id="close" aria-label="Fechar"><i data-icon="close"></i></button></div>
+    <div id="content"></div>
+    <p id="activity" role="status" hidden></p>
+    <p id="error" role="alert" hidden></p>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

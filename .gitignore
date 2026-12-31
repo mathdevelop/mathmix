@@ -1,0 +1,11 @@
+data/
+node_modules/
+.env*
+*.mathmix
+*.mathmix.tmp
+accounts.local*
+/[Pp]laylist*.json
+*.zip
+client_secret*.json
+credentials*.json
+*.log

@@ -1,0 +1,12 @@
+{
+  "playlists": [
+    {
+      "name": "Offline example",
+      "items": [
+        { "track": { "trackName": "Blue", "artistName": "Example", "albumName": "Test", "trackUri": "spotify:track:1111111111111111111111" } },
+        { "track": { "trackName": "Água", "artistName": "Example", "albumName": "Test", "trackUri": "spotify:track:2222222222222222222222" } },
+        { "track": null }
+      ]
+    }
+  ]
+}
