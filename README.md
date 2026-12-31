@@ -14,7 +14,7 @@ cd mathmix
 node server.js
 ```
 
-Abra [127.0.0.1:43821](http://127.0.0.1:43821/). No Windows, você também pode iniciar o servidor e abrir o navegador com dois cliques em `start.cmd`. Mantenha o processo aberto para sincronizar. A aba pode ficar fechada. Encerre com `Ctrl+C` no terminal. O app não inicia automaticamente com o Windows.
+Abra [127.0.0.1:43821](http://127.0.0.1:43821/). No Windows, você também pode iniciar o servidor e abrir o navegador com dois cliques em `start.cmd`. Mantenha o processo aberto para sincronizar. Se usar a extensão, mantenha também uma aba do mathmix aberta no Chrome. Encerre com `Ctrl+C` no terminal. O app não inicia automaticamente com o Windows.
 
 O GitHub hospeda o código. A aplicação web é dinâmica e roda no seu computador: o servidor Node.js gerencia o arquivo da playlist, o OAuth e a sincronização.
 
@@ -29,6 +29,7 @@ O arquivo ativo é `data/playlist.mathmix`. O app mantém a versão local anteri
 
 ## Como começar com sua playlist atual
 
+- **Já entrou no Spotify ou YouTube Music pelo Chrome?** Você pode usar a [extensão experimental](#usar-a-sessão-do-chrome-experimental) para importar uma playlist aberta ou pelo link, inclusive do Spotify Free. A importação é independente da autorização para editar.
 - **Se você usa YouTube Music hoje:** conecte o Google, clique em **Importar → YouTube Music** e selecione sua playlist. Confira a lista local. Em **Gerenciar**, escolha a mesma playlist como destino se quiser manter seu endereço. Use a ordem manual no YouTube para permitir reposicionamento. Os títulos dos vídeos e nomes dos canais podem precisar de edição, especialmente em videoclipes.
 - **Spotify gratuito:** solicite seus [dados da conta](https://www.spotify.com/account/privacy/), extraia o ZIP recebido e selecione o arquivo de playlists, por exemplo `Playlist1.json`, em **Importar → Spotify sem Premium**. Escolha uma playlist por vez. São aceitos arquivos com `playlists[].items[].track`; episódios e arquivos locais são ignorados. O app aproveita os IDs disponíveis para uma futura conexão. Esse arquivo não autoriza gravação no serviço.
 - **Lista nova:** clique em **Adicionar música**. Com uma conta conectada, procure pelo nome e artista ou cole o link da faixa. Selecione a gravação e salve. Também é possível preencher manualmente, mesmo offline, apenas com título e artista. Preencha a duração `m:ss`, álbum e ano quando conhecidos. ISRC é o código internacional da gravação.
@@ -36,7 +37,23 @@ O arquivo ativo é `data/playlist.mathmix`. O app mantém a versão local anteri
 
 ## Configurar as contas
 
-Use suas próprias credenciais de aplicativo e suas próprias playlists. O login ocorre nas páginas dos provedores. Nunca envie arquivos de credenciais pelo chat. Conectar permite buscar e importar; **Gerenciar → Criar playlist privada** ou **Usar playlist existente → Ativar sincronização** permite publicar automaticamente. Para testar, prefira uma nova playlist privada com poucas faixas. Uma playlist existente pode ser pública.
+Escolha um método por serviço. Você pode usar Chrome em um e OAuth no outro. Para trocar, desconecte o serviço em **Gerenciar**, conecte novamente e escolha o destino. Os vínculos da playlist local permanecem. Nunca envie arquivos de credenciais pelo chat. Para testar, prefira uma playlist privada com poucas faixas. Uma playlist existente pode ser pública.
+
+### Usar a sessão do Chrome (experimental)
+
+1. No perfil em que já usa os serviços, abra `chrome://extensions`, habilite **Modo do desenvolvedor**, escolha **Carregar sem compactação** e selecione a pasta `extension` deste projeto. É uma instalação local única para os dois serviços. No Windows, **Conectar → Usar sessão do Chrome → Mostrar pasta no Explorador** ajuda a localizar a pasta.
+2. Atualize [o mathmix local](http://127.0.0.1:43821/) e escolha **Conectar → Usar sessão do Chrome → Usar esta sessão**. A extensão funciona apenas nesse endereço e porta. Ela usa o login do perfil atual. Se a sessão expirar, entre novamente no próprio serviço.
+3. Abra a playlist do Spotify ou YouTube Music em outra aba. Em **Importar**, escolha o serviço e a aba, ou cole o link da playlist. Confira as versões e os vínculos locais antes de ativar destinos. Na busca, links diretos abrem o formulário para preencher os metadados manualmente.
+4. Para sincronizar, use uma playlist sua em ordem personalizada/manual. Se precisar criar uma playlist, faça isso no serviço. Prefira começar com algumas músicas. Em **Gerenciar → Usar playlist existente**, selecione a aba ou informe o link e confirme o nome e o ID. Repita para o outro destino, se desejar.
+5. Mantenha a aba do mathmix aberta no mesmo perfil. A extensão abre e fecha abas temporárias em segundo plano. Não as edite enquanto o processo estiver em andamento. Use **Sincronizar** para conferir o resultado. Para interromper, escolha **Gerenciar → Desativar sincronização**.
+
+A extensão acessa o app em `127.0.0.1:43821`, `open.spotify.com` e `music.youtube.com`. Não solicita permissão de cookies, histórico ou depuração. O login permanece no navegador. A extensão guarda um identificador do perfil e a aprovação local do destino por serviço. O servidor guarda o vínculo em `data/accounts.local`. Para apagar os dados da extensão, remova-a no Chrome. Ao atualizar o código, recarregue a extensão em `chrome://extensions` e atualize a aba do mathmix. Após formatar, instale-a novamente e reconecte.
+
+É uma integração não oficial com os controles dos sites. Pode falhar com mudanças de interface, idiomas diferentes de português/inglês, faixas indisponíveis, listas vazias ou grandes e resultados de busca diferentes. A automação pode contrariar as regras do [Spotify](https://www.spotify.com/legal/user-guidelines/) e do [YouTube](https://www.youtube.com/t/terms). Use somente em contas e playlists que você tem autorização para gerenciar. Confira a sessão ativa antes de trocar de conta no mesmo perfil. Uma falha pode deixar alterações parciais; confira a lista antes de continuar. A extensão não remove faixas.
+
+### Usar API oficial (OAuth)
+
+Em **Conectar → Usar API oficial**, use suas credenciais de aplicativo. O login ocorre nas páginas dos provedores. A sincronização por OAuth funciona com a aba fechada. **Gerenciar → Criar playlist privada** ou **Usar playlist existente → Ativar sincronização** permite publicar automaticamente.
 
 ### Google / YouTube Music
 
@@ -62,7 +79,7 @@ O servidor escuta somente em `127.0.0.1`. Use em computador pessoal confiável. 
 - A fonte é a playlist do mathmix. Novas faixas devem ser adicionadas nela. Para incorporar mudanças feitas diretamente num serviço, importe a playlist novamente. Remover só no serviço pode fazer a faixa voltar na execução seguinte.
 - A lista é ordenada por título em português brasileiro, com desempate por artista, álbum e ID local. Em cada destino, as faixas com vínculo ficam no início em ordem A–Z. Itens extras e duplicatas remotas são mantidos depois delas. Exclusões e renomeações locais não apagam nem renomeiam conteúdo remoto.
 - Os links escolhidos têm prioridade. O app tenta encontrar uma única versão compatível por ISRC ou por título, artista e duração (até dois segundos de diferença), considerando conflitos de álbum e ano. Na busca automática no YouTube, exige canal Topic/Tema. Para uma exportação sem duração, aceita também coincidência exata de título, artista e álbum informado nos metadados da gravação automática do YouTube. Esses sinais não garantem a mesma masterização. Revise os links quando a edição for importante.
-- O processo verifica os destinos ao abrir, após alterações e a cada 15 minutos. Por destino e ciclo, limita a oito buscas automáticas e 30 operações de escrita, com continuação prevista em um minuto quando há mais itens. Buscas inconclusivas não se repetem a cada ciclo para a mesma ficha na sessão. Use o ícone cinza para busca manual.
+- O processo verifica os destinos ao abrir, após alterações e a cada 15 minutos. Por destino e ciclo, limita a oito buscas automáticas e 30 operações de escrita por API, com continuação prevista em um minuto quando há mais itens. No Chrome, o limite por lote é de seis faixas no Spotify e duas no YouTube Music. A extensão confere a lista antes das mudanças e relê o resultado em outra aba. Buscas inconclusivas não se repetem a cada ciclo para a mesma ficha na sessão. Use o ícone cinza para busca manual.
 - Se a API falhar, pode haver alterações parciais. Cada nova execução relê o destino. Em caso de erro persistente, confira o relatório, a cota, o modo de ordenação e os links. Uma faixa indisponível pode interromper as próximas escritas no mesmo destino. Evite alterações simultâneas pelos aplicativos de streaming.
 
 ## Desenvolvimento

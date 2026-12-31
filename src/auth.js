@@ -33,6 +33,7 @@ export function authorization(store, origin) {
   const { accounts } = store;
   const pending = new Map();
   function set(service, value) {
+    if (!value || value.browser) pending.delete(service);
     store.saveAccounts({ ...accounts, [service]: value });
     accounts[service] = value;
   }

@@ -110,9 +110,9 @@ function renderServices() {
   $('#sync').hidden = !services.some(s => connections[s].target);
   $('#sync').disabled = state.busy;
   $('#services').innerHTML = services.map(s => {
-    const { connected, target } = connections[s];
+    const { connected, target, browser } = connections[s];
     return `<div class="service">${logo(s)}<div>${labels[s]}${connected
-      ? `<span>${target ? 'Automática · ' + esc(target.name) : 'Sem destino'}</span>` : ''}</div>
+      ? `<span>${browser ? 'Chrome · ' : ''}${target ? (browser ? '' : 'Automática · ') + esc(target.name) : 'Sem destino'}</span>` : ''}</div>
       <button id="${s}">${connected ? 'Gerenciar' : 'Conectar'}</button></div>`;
   }).join('');
   $('#reports').innerHTML = services.map(s => {
@@ -226,9 +226,11 @@ function findSong(service, draft) {
       /^https:\/\/(?:(?:music\.|www\.|m\.)?youtube\.com|youtu\.be)\//i.test(term) ? 'youtube' : null;
     if (linkService && linkService !== service) {
       if (!connected.includes(linkService)) throw new Error(`Conecte ${labels[linkService]} ou use o preenchimento manual.`);
+      if (state.connections[linkService].browser) return songForm({ ...draft, [linkService]:term, topic:false });
       const { song } = await post('lookup', { service: linkService, value:term });
       return songForm(withSelection(draft, song, linkService));
     }
+    if (linkService && state.connections[service].browser) return songForm({ ...draft, [service]:term, topic:false });
     $('#results').textContent = 'Buscando…';
     let results;
     try {
@@ -288,7 +290,8 @@ function importMenu() {
     <hr><b>Spotify sem Premium</b><p>Use o arquivo Playlist1.json dos seus <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noreferrer">dados pessoais do Spotify ↗</a>.</p>
     ${picker('export','Arquivo de playlists')}<div id="exportLists"></div>`);
   for (const s of services) click(`from-${s}`, async () => {
-    if (!state.connections[s].connected) return connection(s);
+    if (!state.connections[s].connected) return connection(s, true);
+    if (state.connections[s].browser) return browserPlaylist(s, true);
     const { lists } = await post('playlists', { service: s });
     form(`Importar do ${labels[s]}`, options(lists), 'Importar músicas', data =>
       doImport('import', { service: s, id: lists[data.list].id }));
@@ -303,10 +306,92 @@ function importMenu() {
   });
 }
 
-function connection(service) {
-  const { connected, target } = state.connections[service];
+async function browserPlaylist(service, importing) {
+  const { lists } = await post('playlists', { service });
+  const label = labels[service];
+  const hint = service === 'spotify' ? 'https://open.spotify.com/playlist/…' : 'https://music.youtube.com/playlist?list=…';
+  form(importing ? `Importar do ${label}` : `Destino no ${label}`, `
+    <p>${importing ? 'As faixas serão mescladas à lista local. Os destinos ativos receberão as mudanças.' :
+      'Escolha uma playlist sua com ordem manual. O mathmix poderá adicionar e mover músicas, inclusive em listas públicas.'}</p>
+    ${lists.length ? `<label>Playlists abertas no Chrome<select name="tab"><option value="">Escolha uma aba ou cole o link</option>
+      ${lists.map((list,i) => `<option value="${i}">${esc(list.name)} · ${esc(list.id.slice(-5))}</option>`).join('')}</select></label>` : ''}
+    <label>Link da playlist<input name="url" maxlength="2048" placeholder="${hint}" ${lists.length ? '' : 'required'}></label>
+    <p>O Chrome abrirá abas temporárias. Deixe a página do mathmix aberta até terminar.</p>`,
+    importing ? 'Importar músicas' : 'Ativar sincronização', data => {
+      const id = data.url.trim() || lists[data.tab]?.id;
+      if (!id) throw new Error('Escolha uma aba ou cole o link da playlist.');
+      return importing ? doImport('import', { service,id }) :
+        update('target', { service,id }, 'Sincronização ativada no Chrome.');
+    });
+}
+
+function browserSetup(service, importing) {
+  const profile = document.documentElement.dataset.mathmix;
+  show(`Usar o Chrome · ${labels[service]}`, `
+    <p>Use o perfil em que você já entrou no ${labels[service]}. O login fica no Chrome. Não cole senhas nem cookies.</p>
+    ${profile ? `<p>Extensão detectada. O mathmix usará abas temporárias para buscar, importar e atualizar músicas. Mantenha esta página aberta.</p>` :
+      `<ol class="setup">
+        <li>Abra <code>chrome://extensions</code> e ative <b>Modo do desenvolvedor</b>.</li>
+        <li>Clique em <b>Carregar sem compactação</b> e escolha a pasta <b>extension</b> dentro de <b>mathmix</b>.
+        ${state.canOpenFolder ? '<button class="link" id="folder">Mostrar pasta no Explorador</button>' : ''}</li>
+        <li>Volte aqui e atualize esta página. A instalação vale para os dois serviços.</li>
+      </ol>`}
+    <p>Modo experimental. A automação pode contrariar as regras dos serviços e parar de funcionar quando os sites mudarem. Só ative destinos que você pode editar.</p>
+    <div class="bottom"><button class="primary" id="use-browser">${profile ? 'Usar esta sessão' : 'Atualizar página'}</button></div>`);
+  if ($('#folder')) click('folder', () => post('extension-folder'));
+  click('use-browser', async () => {
+    if (!profile) {
+      location.hash = service;
+      location.reload();
+      return;
+    }
+    await post('browser-connect', { service, profile });
+    await refresh();
+    if (importing) return browserPlaylist(service, true);
+    connection(service);
+  });
+}
+
+function connection(service, importing = false) {
+  const { connected, target, browser } = state.connections[service];
   const spotify = service === 'spotify';
   if (!connected) {
+    show(`Conectar ${labels[service]}`, `
+      <p>Escolha como o mathmix vai acessar este serviço.</p>
+      <button class="choice" id="browser">Usar sessão do Chrome<span>${document.documentElement.dataset.mathmix ? 'Extensão instalada' : 'Experimental'}</span></button>
+      <p>Use o login atual, sem ${spotify ? 'Premium ou cadastro de desenvolvedor' : 'configurar o Google Cloud'}. Requer a extensão local e a aba do mathmix aberta.</p>
+      <button class="choice" id="oauth">Usar API oficial<span>OAuth</span></button>
+      <p>${spotify ? 'Exige Premium do proprietário do aplicativo.' : 'Exige credenciais do Google Cloud.'} Funciona com a aba fechada.</p>`);
+    click('browser', () => browserSetup(service, importing));
+    click('oauth', () => oauth(service, spotify));
+    return;
+  }
+  show(labels[service], `<p>${target ? 'Destino automático: <b>' + esc(target.name) + '</b>.' : 'Escolha um destino para ativar a sincronização.'}</p>
+    ${browser ? '<p>Chrome · experimental. Use sua sessão atual com esta aba aberta. Para criar uma playlist nova, crie-a no serviço e selecione o link aqui.</p><button id="read-list" class="choice">Importar playlist do Chrome</button>' : ''}
+    <p>O mathmix adiciona e ordena as faixas vinculadas no início da playlist, sem apagar os itens extras. Para trazer músicas do serviço, use Importar.</p>
+    ${browser ? '' : `<button id="create" class="choice">Criar playlist privada ${icon('plus')}</button>`}
+    <button id="existing" class="choice">Usar playlist existente ${icon('right')}</button>
+    ${target ? '<button id="pause" class="choice">Desativar sincronização</button>' : ''}
+    <hr><button id="disconnect" class="link danger">Desconectar conta</button>`);
+  if (browser) click('read-list', () => browserPlaylist(service, true));
+  else click('create', () => {
+    if (confirm(`Criar “${state.playlist.name}” no ${labels[service]} e ativar a sincronização automática?`))
+      return update('target', { service, create: true }, 'Sincronização ativada.');
+  });
+  click('existing', async () => {
+    if (browser) return browserPlaylist(service, false);
+    const { lists } = await post('playlists', { service });
+    form('Escolher destino', `${options(lists)}<p>A lista escolhida pode ser pública. As músicas serão adicionadas e reordenadas automaticamente.</p>`,
+      'Ativar sincronização', data => update('target', { service, id: lists[data.list].id }, 'Sincronização ativada.'));
+  });
+  if (target) click('pause', () => update('target', { service }, 'Sincronização desativada.'));
+  click('disconnect', () => {
+    if (confirm('Esquecer a autorização local? Sua playlist e os links serão mantidos.'))
+      return update('disconnect', { service }, 'Conta desconectada.');
+  });
+}
+
+function oauth(service, spotify) {
     form(`Conectar ${labels[service]}`, spotify ? `
       <p>O dono do app precisa de <b>Spotify Premium</b>. Sem assinatura, use Importar → Arquivo de playlists.</p>
       <p>Crie um app com Web API no <a target="_blank" rel="noreferrer" href="https://developer.spotify.com/dashboard">Spotify Dashboard ↗</a> e cadastre este endereço de retorno:</p>
@@ -321,32 +406,10 @@ function connection(service) {
         }
         location.href = (await post('connect', { service, ...data })).url;
       });
-    return;
-  }
-  show(labels[service], `<p>${target ? 'Destino automático: <b>' + esc(target.name) + '</b>.' : 'Conta conectada. Escolha um destino para ativar a sincronização.'}</p>
-    <p>O mathmix adiciona e ordena as faixas vinculadas no início da playlist, sem apagar os itens extras. Para trazer músicas do serviço, use Importar.</p>
-    <button id="create" class="choice">Criar playlist privada ${icon('plus')}</button>
-    <button id="existing" class="choice">Usar playlist existente ${icon('right')}</button>
-    ${target ? '<button id="pause" class="choice">Desativar sincronização</button>' : ''}
-    <hr><button id="disconnect" class="link danger">Desconectar conta</button>`);
-  click('create', () => {
-    if (confirm(`Criar “${state.playlist.name}” no ${labels[service]} e ativar a sincronização automática?`))
-      return update('target', { service, create: true }, 'Sincronização ativada.');
-  });
-  click('existing', async () => {
-    const { lists } = await post('playlists', { service });
-    form('Escolher destino', `${options(lists)}<p>A lista escolhida pode ser pública. As músicas serão adicionadas e reordenadas automaticamente.</p>`,
-      'Ativar sincronização', data => update('target', { service, id: lists[data.list].id }, 'Sincronização ativada.'));
-  });
-  if (target) click('pause', () => update('target', { service }, 'Sincronização desativada.'));
-  click('disconnect', () => {
-    if (confirm('Esquecer a autorização local? Sua playlist e os links serão mantidos.'))
-      return update('disconnect', { service }, 'Conta desconectada.');
-  });
 }
 function help() {
   show('Como começar', `<b>1. Monte sua playlist</b><p>Use Adicionar música para digitar título e artista ou buscar em uma conta conectada. Em Importar, você pode usar uma playlist sua ou o JSON do Spotify.</p>
-    <b>2. Conecte os serviços</b><p>Escolha uma playlist de destino em cada conta. O mathmix envia as faixas em ordem A–Z após alterações e confere os destinos a cada 15 minutos com o servidor aberto.</p>
+    <b>2. Conecte os serviços</b><p>Escolha uma playlist de destino em cada conta. O mathmix envia as faixas em ordem A–Z após alterações e confere os destinos a cada 15 minutos com o servidor aberto. No modo Chrome, mantenha esta aba aberta também.</p>
     <b>3. Confira as versões</b><p>Os ícones cinza indicam links pendentes. Clique para buscar a gravação ou colar o link. A duração ajuda a distinguir versões. Exclusões são apenas locais.</p>
     <b>4. Antes de formatar</b><p>Guarde o backup da playlist em local privado fora do computador. Na nova máquina, clone o projeto, restaure o backup, reconecte as contas e escolha os destinos existentes.</p>
     <div class="actions"><button id="start" class="primary">Adicionar música</button><button id="load">Importar playlist</button></div>`);

@@ -6,6 +6,7 @@ import { storage } from './src/storage.js';
 import { check, library, merge, services, spotifyExport, track } from './src/library.js';
 import { authorization } from './src/auth.js';
 import { provider } from './src/providers.js';
+import { browserBridge, browserProvider } from './src/browser.js';
 import { synchronize } from './src/sync.js';
 
 const port = Number(process.env.MATHMIX_PORT || 43821);
@@ -14,6 +15,9 @@ const store = storage(process.env.MATHMIX_DATA || fileURLToPath(new URL('./data/
 const { accounts } = store;
 const attempted = new Set();
 const reports = {};
+const bridge = browserBridge();
+const adapter = service => accounts[service]?.browser
+  ? browserProvider(service, accounts[service], bridge) : provider(service, auth);
 let current = store.initial;
 let revision = crypto.randomUUID();
 let busy = false;
@@ -23,9 +27,11 @@ let timer;
 function state(clientRevision) {
   const connections = {};
   for (const s of services) {
-    connections[s] = { connected: !!accounts[s], target: accounts[s]?.target, report: reports[s] };
+    connections[s] = { connected: !!accounts[s], browser: !!accounts[s]?.browser,
+      target: accounts[s]?.target, report: reports[s] };
   }
-  return { playlist: clientRevision === revision ? undefined : current, revision, connections, busy };
+  return { playlist: clientRevision === revision ? undefined : current, revision, connections, busy,
+    canOpenFolder:process.platform === 'win32' };
 }
 
 function save(next, restoring = false) {
@@ -53,7 +59,8 @@ async function runSync() {
       if (!target) continue;
       try {
         const result = await synchronize({
-          service, api: provider(service, auth), target, current, save, attempted
+          service, api: adapter(service), target, current, save, attempted,
+          limit: accounts[service]?.browser ? (service === 'youtube' ? 2 : 6) : 30
         });
         reports[service] = { ...result, time: Date.now() };
         more ||= result.more;
@@ -69,12 +76,28 @@ async function runSync() {
 
 async function action(path, input) {
   const { service } = input;
-  if (['connect', 'disconnect', 'playlists', 'target', 'import', 'search', 'lookup'].includes(path)) {
+  if (['connect', 'browser-connect', 'disconnect', 'playlists', 'target', 'import', 'search', 'lookup'].includes(path)) {
     check(services.includes(service), 'Serviço inválido.');
   }
-  const api = provider(service, auth);
+  const api = adapter(service);
   switch (path) {
-    case 'connect': return { url: auth.begin(service, input) };
+    case 'extension-folder': {
+      check(process.platform === 'win32', 'Abra a pasta extension no diretório do projeto.');
+      const folder = fileURLToPath(new URL('./extension/', import.meta.url));
+      const child = spawn('explorer.exe', [folder], { detached:true, stdio:'ignore' });
+      child.on('error', () => {});
+      child.unref();
+      return { ok:true };
+    }
+    case 'browser-connect':
+      check(!accounts[service], 'Desconecte a conta atual primeiro.');
+      await bridge.request(input.profile, service, 'ping');
+      auth.set(service, { browser:input.profile });
+      attempted.clear();
+      break;
+    case 'connect':
+      check(!accounts[service]?.browser, 'Desconecte a extensão primeiro.');
+      return { url: auth.begin(service, input) };
     case 'disconnect':
       auth.set(service, undefined);
       delete reports[service];
@@ -82,6 +105,14 @@ async function action(path, input) {
     case 'playlists': return { lists: await api.playlists() };
     case 'target': {
       check(accounts[service], 'Conecte a conta primeiro.');
+      if (accounts[service].browser) {
+        check(!input.create, 'Crie a playlist no serviço e selecione o link.');
+        const approved = input.id ? await api.authorize(input.id) : {};
+        auth.set(service, { browser:accounts[service].browser, ...approved });
+        delete reports[service];
+        attempted.clear();
+        break;
+      }
       let target;
       if (input.create) target = await api.create(current.name);
       else if (input.id) {
@@ -98,7 +129,9 @@ async function action(path, input) {
       check(term && term.length <= 250, 'Digite o título e o artista.');
       return { results: await api.search({ title: term, artist: '' }) };
     }
-    case 'lookup': return { song: await api.lookup(input.value) };
+    case 'lookup':
+      check(api.lookup, 'Use Preencher manualmente e cole o link da faixa.');
+      return { song: await api.lookup(input.value) };
     case 'sync':
       check(services.some(s => accounts[s]?.target), 'Escolha uma playlist de destino em Conexões.');
       schedule(10);
@@ -122,7 +155,7 @@ async function action(path, input) {
     case 'export-file': {
       let rows, total;
       if (path === 'import') {
-        check((await api.playlists()).some(p => p.id === input.id), 'Selecione uma playlist sua.');
+        check(accounts[service]?.browser || (await api.playlists()).some(p => p.id === input.id), 'Selecione uma playlist sua.');
         const items = await api.items(input.id, true);
         total = items.length;
         rows = items.map(row => row.song).filter(Boolean);
@@ -138,7 +171,7 @@ async function action(path, input) {
     case 'restore': {
       const next = library(input.playlist);
       for (const s of services) {
-        if (accounts[s]?.target) auth.set(s, { ...accounts[s], target: undefined });
+        if (accounts[s]?.target) auth.set(s, { ...accounts[s], target: undefined, grant: undefined });
         delete reports[s];
       }
       attempted.clear();
@@ -199,6 +232,8 @@ export const server = createServer(async (req, res) => {
     check(req.method === 'POST' && path.startsWith('/api/') && req.headers.origin === origin &&
       req.headers['content-type'] === 'application/json', 'Requisição inválida.');
     const input = await readBody(req);
+    // Replies must be received while an action or synchronization is waiting.
+    if (path === '/api/browser') return bridge.poll(input, res);
     // Wait for the current batch, then recheck for conflicting edits.
     if (syncTask) {
       const before = current;

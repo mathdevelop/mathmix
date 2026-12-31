@@ -57,8 +57,11 @@ export async function synchronize({ service, api, target, current, save, attempt
   const operations = plan(remote, wanted, limit + 1);
   const known = new Set(remote.map(row => row.id).filter(id => used.has(id)));
   const extra = remote.length - known.size;
-  for (const op of operations.slice(0, limit)) {
-    await api.place(target.id, op.id, op.position, op.from, op.key);
+  const batch = operations.slice(0, limit);
+  if (api.apply && batch.length) {
+    await api.apply(target, remote, batch, next.tracks);
+  } else {
+    for (const op of batch) await api.place(target.id, op.id, op.position, op.from, op.key);
   }
   const count = Math.min(limit, operations.length);
   return { count, extra, warning, pending: tracks.length - wanted.length, more: more || operations.length > limit };

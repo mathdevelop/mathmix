@@ -76,11 +76,11 @@
         <div class="steps">
           <article>
             <h3><button type="button" aria-pressed="true" data-image="playlist.webp" data-alt="Playlist de exemplo com quatro músicas em ordem alfabética e um vínculo pendente."><span>1</span>Monte sua playlist</button></h3>
-            <p>Use <b>Adicionar música</b> para digitar título e artista. Já tem uma lista no Spotify? Em <b>Importar</b>, escolha o arquivo dos seus dados pessoais, mesmo sem Premium.</p>
+            <p>Use <b>Adicionar música</b> para digitar título e artista. Em <b>Importar</b>, escolha uma playlist pelo Chrome ou o arquivo dos seus dados pessoais do Spotify.</p>
           </article>
           <article>
             <h3><button type="button" aria-pressed="false" data-image="connect.webp" data-alt="Tela de conexão do YouTube Music com o campo de credenciais do Google."><span>2</span>Conecte os serviços</button></h3>
-            <p>Clique em <b>Conectar</b> no serviço desejado. Depois, em <b>Gerenciar</b>, crie uma playlist privada ou escolha uma das suas para iniciar a sincronização.</p>
+            <p>Em <b>Conectar</b>, escolha a sessão do Chrome ou a API oficial. Depois, em <b>Gerenciar</b>, escolha uma playlist sua para iniciar a sincronização.</p>
           </article>
           <article>
             <h3><button type="button" aria-pressed="false" data-image="track.webp" data-alt="Edição de uma faixa com duração, álbum e campos para os links do Spotify e do YouTube Music."><span>3</span>Confira as versões</button></h3>
@@ -114,7 +114,17 @@ node server.js</code></pre>
         <div class="guide">
           <h3>Configure sua playlist</h3>
           <details>
-            <summary>Importar do Spotify sem Premium</summary>
+            <summary>Usar a sessão do Chrome (experimental)</summary>
+            <ol>
+              <li>No perfil em que já usa os serviços, abra <code>chrome://extensions</code>. Ative <b>Modo do desenvolvedor</b> e clique em <b>Carregar sem compactação</b>. Selecione a pasta <code>extension</code> do mathmix.</li>
+              <li>Atualize o app em <code>http://127.0.0.1:43821/</code>. Escolha <b>Conectar → Usar sessão do Chrome → Usar esta sessão</b> para cada serviço desejado.</li>
+              <li>Em <b>Importar</b>, escolha uma aba de playlist aberta ou cole o link. Confira as gravações antes de ativar qualquer destino.</li>
+              <li>Em <b>Gerenciar → Usar playlist existente</b>, escolha uma playlist sua com ordem manual e confirme o destino. Mantenha a aba do mathmix aberta.</li>
+            </ol>
+            <p>A extensão usa abas temporárias, sem pedir cookies, Premium ou credenciais de desenvolvedor. A automação pode contrariar as regras dos serviços e falhar quando os sites mudarem. Comece com uma lista privada pequena.</p>
+          </details>
+          <details>
+            <summary>Importar do Spotify sem Premium por arquivo</summary>
             <ol>
               <li>Solicite uma cópia dos seus <a href="https://www.spotify.com/account/privacy/">dados da conta Spotify</a>. Quando receber o arquivo, extraia o conteúdo.</li>
               <li>No mathmix instalado, abra <b>Importar</b>. Na seção <b>Spotify sem Premium</b>, selecione o arquivo de playlists, por exemplo <code>Playlist1.json</code>.</li>
@@ -127,7 +137,7 @@ node server.js</code></pre>
               <li>Crie um projeto no <a href="https://console.cloud.google.com/">Google Cloud</a> e ative a <b>YouTube Data API v3</b>. Use uma conta com canal no YouTube.</li>
               <li>Em <b>Google Auth Platform</b>, configure a tela de consentimento e o público. Se o app estiver em teste, adicione seu e-mail como usuário de teste.</li>
               <li>Em <b>Clientes</b>, crie um ID OAuth do tipo <b>Aplicativo para computador</b>. Baixe o JSON e mantenha-o privado.</li>
-              <li>No app local, clique em <b>Conectar</b> ao lado do YouTube Music. Selecione o JSON do Google e autorize o acesso ao canal correto.</li>
+              <li>No app local, clique em <b>Conectar → Usar API oficial</b> ao lado do YouTube Music. Selecione o JSON do Google e autorize o acesso ao canal correto.</li>
               <li>Em <b>Gerenciar</b>, escolha <b>Criar playlist privada</b> ou <b>Usar playlist existente</b>. Para o segundo caso, ative a ordenação manual no YouTube. Verifique a visibilidade da playlist antes de confirmar.</li>
             </ol>
             <p>O YouTube Music só exibe vídeos reconhecidos como música. Os limites diários do Google podem fazer uma lista grande levar vários dias. No modo de teste, pode ser preciso reconectar após sete dias.</p>
@@ -137,7 +147,7 @@ node server.js</code></pre>
             <ol>
               <li>O proprietário de um aplicativo no <a href="https://developer.spotify.com/personal/documentation/web-api/concepts/access-tiers">plano Personal</a> precisa de Premium. Crie o aplicativo com Web API no <a href="https://developer.spotify.com/dashboard">Spotify Dashboard</a>.</li>
               <li>Registre este endereço de retorno para a porta padrão: <code>http://127.0.0.1:43821/callback/spotify</code>.</li>
-              <li>No mathmix, clique em <b>Conectar</b> ao lado do Spotify, informe apenas o <b>Client ID</b> e autorize o acesso.</li>
+              <li>No mathmix, clique em <b>Conectar → Usar API oficial</b> ao lado do Spotify, informe apenas o <b>Client ID</b> e autorize o acesso.</li>
               <li>Em <b>Gerenciar</b>, escolha a playlist antiga para atualizá-la ou crie uma privada. O mathmix aproveita os links salvos e tenta encontrar as gravações que faltam.</li>
             </ol>
           </details>
@@ -149,7 +159,7 @@ node server.js</code></pre>
       <div>
         <details>
           <summary>Preciso deixar o navegador aberto?</summary>
-          <p>Pode fechar a aba. Deixe o computador ligado e o servidor do mathmix em execução. Ele verifica os destinos ao iniciar, após as alterações e a cada 15 minutos. Para encerrar, pressione <kbd>Ctrl+C</kbd> no terminal.</p>
+          <p>Com a extensão, mantenha uma aba do mathmix aberta no Chrome. Se usar somente as APIs oficiais, pode fechar a aba. Deixe o servidor local em execução. Ele verifica os destinos ao iniciar, após as alterações e a cada 15 minutos. Para encerrar, pressione <kbd>Ctrl+C</kbd> no terminal.</p>
         </details>
         <details>
           <summary>O que acontece se eu editar a playlist no streaming?</summary>
@@ -161,7 +171,7 @@ node server.js</code></pre>
         </details>
         <details>
           <summary>Onde ficam meus dados?</summary>
-          <p>A playlist e as autorizações ficam no computador, em arquivos separados. Ao buscar e sincronizar, o app se comunica com as APIs dos serviços escolhidos. Esta página é apenas um guia. Insira credenciais somente no aplicativo local e faça login nas páginas oficiais.</p>
+          <p>A playlist e as autorizações ficam no computador, em arquivos separados. O app usa as APIs oficiais ou as páginas dos serviços no Chrome. Esta página é apenas um guia. Insira credenciais de aplicativo somente no mathmix local e faça login nas páginas oficiais.</p>
         </details>
         <details>
           <summary>Como levar minha playlist para outro computador?</summary>

@@ -101,6 +101,10 @@ code { display:block; background:var(--tint); padding:9px; font-size:13px; borde
 hr { border:0; border-top:1px solid var(--line); margin:20px 0 }
 .choice { width:100%; margin-top:10px; justify-content:flex-start; white-space:normal; text-align:left }
 .choice span,.choice .icon { color:var(--accent); margin-left:auto; font-size:12px }
+.setup { font-size:14px; padding-left:20px }
+.setup li { margin:12px 0 }
+.setup code { margin:6px 0; user-select:all }
+.setup button.link { display:block; margin-top:6px }
 .result { justify-content:space-between; gap:10px; padding:13px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; font-size:14px }
 .result p { margin:0; font-size:13px }
 .result a { font-size:12px }
