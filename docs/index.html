@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>mathmix — Uma playlist para Spotify e YouTube Music</title>
+  <meta name="description" content="Organize suas músicas no computador e sincronize a mesma playlist com Spotify e YouTube Music. Veja como instalar, importar, conectar e fazer backup.">
+  <meta name="theme-color" content="#faf9ff">
+  <meta property="og:title" content="mathmix — Uma playlist. Dois serviços.">
+  <meta property="og:description" content="Veja como manter sua playlist em ordem no Spotify e no YouTube Music com o mathmix.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://math.dev.br/mathmix/">
+  <meta property="og:image" content="https://math.dev.br/mathmix/playlist.webp">
+  <link rel="canonical" href="https://math.dev.br/mathmix/">
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="jakarta.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="guide.js" defer></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/>
+    </symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+    <symbol id="sync" viewBox="0 0 24 24"><path d="M20 10a8.2 8.2 0 0 0-14-4L3 9m0-5v5h5m-4 5a8.2 8.2 0 0 0 14 4l3-3m0 5v-5h-5"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 9V4h5M4 15v5h5M15 4h5v5m0 6v5h-5"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header>
+    <div class="wrap header">
+      <a href="#top" class="brand"><img src="mark.svg" width="36" height="36" alt="">mathmix</a>
+      <nav aria-label="Navegação principal">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#instalacao">Instalação</a>
+        <a href="#duvidas">Dúvidas</a>
+      </nav>
+      <a class="button repo" href="https://github.com/mathdevelop/mathmix"><svg aria-hidden="true"><use href="#github"/></svg>GitHub<svg class="small" aria-hidden="true"><use href="#external"/></svg></a>
+    </div>
+  </header>
+  <main id="main">
+    <div class="intro">
+      <div class="wrap hero">
+        <div class="pitch">
+          <h1>Uma playlist.<br><span>Dois serviços.</span></h1>
+          <p>Organize suas músicas em um só lugar. O mathmix sincroniza sua playlist com o <strong>Spotify</strong> e o <strong>YouTube Music</strong> e mantém tudo em ordem alfabética.</p>
+          <div class="actions">
+            <a class="button primary" href="#instalacao">Como instalar<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="button" href="#como-funciona"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.3M9 6.5h.3"/></svg>Ver o app</a>
+          </div>
+          <p class="local"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M12 16v5m-5 0h10"/></svg> Roda no seu computador com Node.js</p>
+        </div>
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 580 440" class="decoration">
+            <path fill="#8f70fb" d="M24 70Q25 95 47 97Q25 98 24 123Q21 99 0 97Q21 94 24 70M441 4Q443 23 459 25Q443 26 441 46Q438 26 423 25Q439 22 441 4M548 350Q549 364 561 366Q549 368 548 382Q546 368 535 366Q546 364 548 350"/>
+            <path fill="#b9a5ff" d="M46 120Q47 132 57 133Q47 134 46 146Q44 134 35 133Q44 132 46 120M474 37Q475 48 484 49Q475 50 474 61Q472 50 465 49Q473 48 474 37"/>
+          </svg>
+          <div class="disc"><span></span></div>
+          <div class="sleeve"><img src="cover.svg" width="400" height="400" alt=""></div>
+          <div class="services">
+            <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#1ed760"/><g stroke="#111" fill="none" stroke-linecap="round"><path d="M6 11q11-3.4 20 1.6" stroke-width="3"/><path d="M7.6 16q9-3 17 1.4" stroke-width="2.5"/><path d="M9 20.6q7-2.2 14 1.2" stroke-width="2.1"/></g></svg>
+            Spotify
+            <span><svg><use href="#sync"/></svg></span>
+            <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#ff0033"/><circle cx="16" cy="16" r="10" fill="none" stroke="white"/><path d="M13 10.8v10.4l9-5.2z" fill="white"/></svg>
+            YouTube Music
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="wrap walkthrough" id="como-funciona">
+      <h2>Como funciona</h2>
+      <div class="tour">
+        <div class="steps">
+          <article>
+            <h3><button type="button" aria-pressed="true" data-image="playlist.webp" data-alt="Playlist de exemplo com quatro músicas em ordem alfabética e um vínculo pendente."><span>1</span>Monte sua playlist</button></h3>
+            <p>Use <b>Adicionar música</b> para digitar título e artista. Já tem uma lista no Spotify? Em <b>Importar</b>, escolha o arquivo dos seus dados pessoais, mesmo sem Premium.</p>
+          </article>
+          <article>
+            <h3><button type="button" aria-pressed="false" data-image="connect.webp" data-alt="Tela de conexão do YouTube Music com o campo de credenciais do Google."><span>2</span>Conecte os serviços</button></h3>
+            <p>Clique em <b>Conectar</b> no serviço desejado. Depois, em <b>Gerenciar</b>, crie uma playlist privada ou escolha uma das suas para iniciar a sincronização.</p>
+          </article>
+          <article>
+            <h3><button type="button" aria-pressed="false" data-image="track.webp" data-alt="Edição de uma faixa com duração, álbum e campos para os links do Spotify e do YouTube Music."><span>3</span>Confira as versões</button></h3>
+            <p>O app organiza as faixas de A a Z. Quando houver dúvida sobre a gravação, clique no ícone cinza para buscar a versão certa ou cole o link exato na edição.</p>
+          </article>
+        </div>
+        <figure>
+          <a class="preview" href="playlist.webp" aria-label="Ampliar prévia da playlist">
+            <img width="1296" height="841" src="playlist.webp" alt="Playlist de exemplo com quatro músicas em ordem alfabética e um vínculo pendente.">
+            <span><svg aria-hidden="true"><use href="#zoom"/></svg></span>
+          </a>
+          <figcaption>Prévia do app com dados fictícios</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="setup" id="instalacao">
+      <div class="wrap">
+        <div class="install">
+          <div>
+            <h2>Instale o mathmix</h2>
+            <p>Instale o <a href="https://git-scm.com/downloads">Git</a> e o <a href="https://nodejs.org/pt-br/download">Node.js 22 ou mais recente</a>. Abra o terminal na pasta onde deseja guardar o projeto e execute os três comandos.</p>
+            <p>Depois, abra <a href="http://127.0.0.1:43821/">127.0.0.1:43821</a> no navegador. No Windows, nas próximas vezes, basta abrir <code>start.cmd</code>.</p>
+          </div>
+          <div class="terminal">
+            <div><span>Terminal</span><button type="button" id="copy-command" hidden><svg aria-hidden="true"><use href="#copy"/></svg><span role="status">Copiar</span></button></div>
+            <pre><code id="commands">git clone https://github.com/mathdevelop/mathmix.git
+cd mathmix
+node server.js</code></pre>
+          </div>
+        </div>
+        <div class="guide">
+          <h3>Configure sua playlist</h3>
+          <details>
+            <summary>Importar do Spotify sem Premium</summary>
+            <ol>
+              <li>Solicite uma cópia dos seus <a href="https://www.spotify.com/account/privacy/">dados da conta Spotify</a>. Quando receber o arquivo, extraia o conteúdo.</li>
+              <li>No mathmix instalado, abra <b>Importar</b>. Na seção <b>Spotify sem Premium</b>, selecione o arquivo de playlists, por exemplo <code>Playlist1.json</code>.</li>
+              <li>Escolha a lista e clique em <b>Importar músicas</b>. O app guarda os IDs do Spotify disponíveis. Para levar as faixas ao YouTube Music, configure o destino abaixo.</li>
+            </ol>
+          </details>
+          <details>
+            <summary>Sincronizar com o YouTube Music</summary>
+            <ol>
+              <li>Crie um projeto no <a href="https://console.cloud.google.com/">Google Cloud</a> e ative a <b>YouTube Data API v3</b>. Use uma conta com canal no YouTube.</li>
+              <li>Em <b>Google Auth Platform</b>, configure a tela de consentimento e o público. Se o app estiver em teste, adicione seu e-mail como usuário de teste.</li>
+              <li>Em <b>Clientes</b>, crie um ID OAuth do tipo <b>Aplicativo para computador</b>. Baixe o JSON e mantenha-o privado.</li>
+              <li>No app local, clique em <b>Conectar</b> ao lado do YouTube Music. Selecione o JSON do Google e autorize o acesso ao canal correto.</li>
+              <li>Em <b>Gerenciar</b>, escolha <b>Criar playlist privada</b> ou <b>Usar playlist existente</b>. Para o segundo caso, ative a ordenação manual no YouTube. Verifique a visibilidade da playlist antes de confirmar.</li>
+            </ol>
+            <p>O YouTube Music só exibe vídeos reconhecidos como música. Os limites diários do Google podem fazer uma lista grande levar vários dias. No modo de teste, pode ser preciso reconectar após sete dias.</p>
+          </details>
+          <details>
+            <summary>Sincronizar com o Spotify Premium</summary>
+            <ol>
+              <li>O proprietário de um aplicativo no <a href="https://developer.spotify.com/personal/documentation/web-api/concepts/access-tiers">plano Personal</a> precisa de Premium. Crie o aplicativo com Web API no <a href="https://developer.spotify.com/dashboard">Spotify Dashboard</a>.</li>
+              <li>Registre este endereço de retorno para a porta padrão: <code>http://127.0.0.1:43821/callback/spotify</code>.</li>
+              <li>No mathmix, clique em <b>Conectar</b> ao lado do Spotify, informe apenas o <b>Client ID</b> e autorize o acesso.</li>
+              <li>Em <b>Gerenciar</b>, escolha a playlist antiga para atualizá-la ou crie uma privada. O mathmix aproveita os links salvos e tenta encontrar as gravações que faltam.</li>
+            </ol>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="wrap faq" id="duvidas">
+      <h2>Dúvidas frequentes</h2>
+      <div>
+        <details>
+          <summary>Preciso deixar o navegador aberto?</summary>
+          <p>Pode fechar a aba. Deixe o computador ligado e o servidor do mathmix em execução. Ele verifica os destinos ao iniciar, após as alterações e a cada 15 minutos. Para encerrar, pressione <kbd>Ctrl+C</kbd> no terminal.</p>
+        </details>
+        <details>
+          <summary>O que acontece se eu editar a playlist no streaming?</summary>
+          <p>Adicione as músicas no mathmix para atualizar os destinos. Se adicionar diretamente em um serviço, importe a playlist de novo. Exclusões locais preservam as faixas remotas. Uma música removida só no serviço pode voltar se ainda estiver vinculada no app.</p>
+        </details>
+        <details>
+          <summary>Por que algumas músicas ficam pendentes?</summary>
+          <p>O mathmix compara título, artista, duração, álbum e outros dados disponíveis. Arquivos do Spotify podem vir sem duração, e clipes podem ter títulos diferentes. Confira os ícones cinza e escolha manualmente as gravações que faltarem. Um serviço desconectado também pode ter vínculos pendentes.</p>
+        </details>
+        <details>
+          <summary>Onde ficam meus dados?</summary>
+          <p>A playlist e as autorizações ficam no computador, em arquivos separados. Ao buscar e sincronizar, o app se comunica com as APIs dos serviços escolhidos. Esta página é apenas um guia. Insira credenciais somente no aplicativo local e faça login nas páginas oficiais.</p>
+        </details>
+        <details>
+          <summary>Como levar minha playlist para outro computador?</summary>
+          <p>Use <b>Backup → Baixar backup</b> e guarde o arquivo <code>.mathmix</code> em um lugar privado fora do computador. Instale o projeto na nova máquina, restaure o arquivo em <b>Backup</b> e reconecte as contas. Selecione os destinos existentes para evitar criar novas playlists.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a href="#top" class="brand"><img src="mark.svg" width="29" height="29" alt="">mathmix</a>
+      <a href="https://math.dev.br/">math.dev.br</a>
+      <a href="https://github.com/mathdevelop/mathmix#readme">Documentação</a>
+      <a href="https://github.com/mathdevelop/mathmix">GitHub <svg class="small" aria-hidden="true"><use href="#external"/></svg></a>
+    </div>
+  </footer>
+  <dialog aria-label="Prévia ampliada">
+    <form method="dialog"><button aria-label="Fechar prévia"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form>
+    <img alt="">
+  </dialog>
+</body>
+</html>

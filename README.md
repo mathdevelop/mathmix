@@ -2,6 +2,8 @@
 
 Uma playlist pessoal no computador, com destinos opcionais no Spotify e no YouTube Music. O mathmix trabalha com metadados, identificadores e links. Não baixa nem reproduz músicas.
 
+[Veja o app e siga o guia de instalação e uso](https://math.dev.br/mathmix/). A página pública mostra dados fictícios. Instale o app local para gerenciar sua playlist.
+
 ## Instalar e abrir
 
 Instale o [Git](https://git-scm.com/) e o [Node.js](https://nodejs.org/) 22 ou mais recente. Não há pacotes adicionais. Em uma pasta onde possa salvar arquivos, execute:

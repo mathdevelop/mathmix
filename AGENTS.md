@@ -9,7 +9,7 @@ Objetivo: manter uma playlist pessoal em ordem alfabética e sincronizar a mesma
 
 ## Entrega inicial — 2026-12-30
 
-- Distribuição escolhida: somente o repositório público `https://github.com/mathdevelop/mathmix`, branch `main`. Sem GitHub Pages, integração com portfólio ou geração de ZIP do projeto. Para trocar de computador, clone o código, restaure um backup privado recente da playlist e reconecte as contas e destinos. Leia `README.md` para instruções de início, OAuth e recuperação.
+- Distribuição: repositório público `https://github.com/mathdevelop/mathmix`, branch `main`. Para trocar de computador, clone o código, restaure um backup privado recente da playlist e reconecte as contas e destinos. Leia `README.md` para instruções de início, OAuth e recuperação. Não é preciso gerar ZIP do projeto.
 - Node.js >=22, módulos ES, sem instalação npm. `start.cmd` no Windows ou `node server.js` inicia HTTP em `http://127.0.0.1:43821`. `node --test` executa a suíte com dados temporários e clientes externos simulados. Variáveis opcionais: `MATHMIX_PORT`, `MATHMIX_DATA`. Porta zero permite alocação dinâmica nos testes. Evite processos em paralelo na mesma pasta de dados.
 - `public/`: HTML, CSS, SVG originais e JS sem framework. Interface pt-BR para adicionar por busca, link ou formulário, editar, filtrar pendências, importar playlists próprias e JSON pessoal do Spotify, baixar e restaurar backup, autorizar contas e escolher destinos.
 - `server.js`: rotas locais, revisão da lista para evitar edições obsoletas, validação de Host/Origin, serialização de operações e agendamento após alterações, em lotes e a cada 15 min. O processo precisa permanecer ativo; não existe serviço do sistema. A lista local é a autoridade. Alterações remotas entram mediante importação explícita. Vincular é uma etapa separada de conectar. Criar destinos privados ou escolher os próprios, inclusive públicos, requer ação do usuário.
@@ -24,6 +24,12 @@ Objetivo: manter uma playlist pessoal em ordem alfabética e sincronizar a mesma
 - `topic` é um booleano opcional no formato 1 (padrão `false`). Mantém a identificação de canais Topic/Tema para mesclar um álbum sem duração nas duas ordens de importação, inclusive depois de restaurar. Revalidar ou descartar a indicação ao trocar o link ou os metadados. A API do YouTube pode fornecer entidades HTML comuns: decodificar uma vez antes da comparação, mantendo o escape de saída.
 - Os envios do formulário aguardam o lote ativo e sinalizam a espera. A revisão é conferida novamente antes de gravar. Para salvar uma faixa nova ou inalterada durante o lote, aceita-se a nova revisão se a anterior era válida quando o pedido chegou. Conflitos reais ainda exigem revisão do usuário. Host incorreto continua bloqueado com orientação para o endereço local.
 - Suíte ampliada para 13 casos: regressões das duas ordens de importação, entidades HTML e edição durante uma gravação remota simulada.
+
+## Página de apresentação e guia
+
+- O escopo passou a incluir o GitHub Pages em `https://math.dev.br/mathmix/`. Publicar somente `main:/docs` com `.nojekyll`. O domínio vem do site principal da conta; não criar `CNAME` no projeto. A página de divulgação é independente do app local em `public/`. Sem mudanças no portfólio ou no domínio principal.
+- `docs/index.html`, `docs/style.css` e `docs/guide.js` formam um guia em pt-BR, sem build, com prévias ampliáveis, comandos de instalação, configuração dos serviços e dúvidas. Links para recursos locais precisam ser relativos para funcionar em `/mathmix/`. Não adicionar login, tokens, dados pessoais ou chamadas ao servidor local. `mark.svg` e `cover.svg` são cópias da arte do app. A fonte Plus Jakarta Sans vem de `@fontsource-variable/plus-jakarta-sans` (Latin, OFL em `docs/font-license.txt`).
+- Capturas WebP de `playlist`, `connect` e `track`: usar apenas lista fictícia em instância com `MATHMIX_DATA` e `MATHMIX_PORT` isolados, sem contas conectadas. Ao mudar o app, revisar os passos, os links e as capturas. Conferir layout móvel e desktop, galeria, cópia dos comandos e seções expansíveis em servidor estático antes do envio. O `node --test` cobre o app local.
 
 ## Próxima sessão
 
